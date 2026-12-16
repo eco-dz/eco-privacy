@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>eco — لوحة الأدمن</title>
+  <link rel="icon" href="eco_admin.png">
+  <link rel="apple-touch-icon" href="eco_admin.png">
+
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --mut: #6b7280;
+      --pri: #0f2b5b;
+      --ok: #15803d;
+      --bad: #b91c1c;
+      --line: #e5e7eb
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root {
+        --bg: #0e1420;
+        --card: #172033;
+        --ink: #e8edf7;
+        --mut: #9aa6bd;
+        --pri: #7aa2ff;
+        --ok: #4ade80;
+        --bad: #f87171;
+        --line: #2a364d
+      }
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 system-ui, Segoe UI, Tahoma, sans-serif
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px
+    }
+
+    h1 {
+      font-size: 20px;
+      margin: 8px 0 16px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink)
+    }
+
+    button {
+      background: var(--pri);
+      color: #fff;
+      border-color: var(--pri);
+      cursor: pointer
+    }
+
+    button.alt {
+      background: transparent;
+      color: var(--pri)
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: wait
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    .grow {
+      flex: 1;
+      min-width: 160px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px
+    }
+
+    .stat b {
+      display: block;
+      font-size: 22px
+    }
+
+    .stat span {
+      color: var(--mut);
+      font-size: 13px
+    }
+
+    .m {
+      border-top: 1px solid var(--line);
+      padding: 12px 0
+    }
+
+    .m:first-child {
+      border-top: 0
+    }
+
+    .name {
+      font-weight: 700
+    }
+
+    .mut {
+      color: var(--mut);
+      font-size: 13px;
+      direction: ltr;
+      unicode-bidi: plaintext
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      margin-inline-end: 4px
+    }
+
+    .ok {
+      color: var(--ok);
+      border-color: var(--ok)
+    }
+
+    .bad {
+      color: var(--bad);
+      border-color: var(--bad)
+    }
+
+    .toast {
+      position: sticky;
+      top: 8px;
+      z-index: 5;
+      background: var(--card);
+      border: 2px solid var(--ok);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+      font-weight: 600
+    }
+
+    .toast.err {
+      border-color: var(--bad)
+    }
+
+    .hide {
+      display: none
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <h1>eco — لوحة الأدمن</h1>
+    <div id="toast" class="toast hide"></div>
+
+    <div id="cfg" class="card hide">
+      <b>إعداد أول مرة</b> (قيمتين عامتين من تطبيقك: ملف app_config / Supabase → Settings → API)
+      <div class="row" style="margin-top:8px">
+        <input id="url" class="grow" placeholder="Supabase URL  https://xxxx.supabase.co" dir="ltr">
+        <input id="key" class="grow" placeholder="Publishable / anon key" dir="ltr">
+        <button id="saveCfg">حفظ</button>
+      </div>
+    </div>
+
+    <div id="login" class="card hide">
+      <b>دخول الأدمن</b>
+      <div class="row" style="margin-top:8px">
+        <input id="em" class="grow" type="email" placeholder="الإيميل" dir="ltr" autocomplete="username">
+        <input id="pw" class="grow" type="password" placeholder="كلمة السر" dir="ltr" autocomplete="current-password">
+        <button id="go">دخول</button>
+      </div>
+    </div>
+
+    <div id="app" class="hide">
+      <div class="card">
+        <div class="grid" id="stats"></div>
+      </div>
+      <div class="card"><b>الأفواج</b>
+        <div id="tiers" class="grid" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <input id="q" class="grow" placeholder="ابحث: اسم المحل / إيميل / هاتف">
+          <button id="search">بحث</button>
+          <button id="out" class="alt">خروج</button>
+        </div>
+        <div id="list" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script>
+      const $ = id => document.getElementById(id);
+      const LS = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } } };
+      let sb = null;
+      function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
+      function toast(t, err) { const e = $('toast'); e.textContent = t; e.className = 'toast' + (err ? ' err' : ''); }
+      function show(id, on) { $(id).classList.toggle('hide', !on) }
+
+      function init() {
+        const url = LS.get('eco_url'), key = LS.get('eco_key');
+        if (!url || !key) { show('cfg', true); return }
+        sb = supabase.createClient(url, key);
+        sb.auth.getSession().then(({ data }) => data.session ? enter() : show('login', true));
+      }
+      $('saveCfg').onclick = () => {
+        const u = $('url').value.trim(), k = $('key').value.trim();
+        if (!u.startsWith('https://') || !k) { toast('اكتب الرابط (https://…) والمفتاح', true); return }
+        LS.set('eco_url', u); LS.set('eco_key', k); show('cfg', false); $('toast').className = 'toast hide'; init()
+      };
+      $('go').onclick = async () => {
+        const { error } = await sb.auth.signInWithPassword({ email: $('em').value.trim(), password: $('pw').value });
+        $('pw').value = '';
+        if (error) { toast('فشل الدخول: ' + error.message, true); return }
+        show('login', false); enter()
+      };
+      $('out').onclick = async () => { await sb.auth.signOut(); show('app', false); show('login', true) };
+      $('search').onclick = () => load(); $('q').addEventListener('keydown', e => { if (e.key === 'Enter') load() });
+
+      async function enter() {
+        const { data, error } = await sb.rpc('admin_overview');
+        if (error) { toast('هذا الحساب ماهوش أدمن (' + error.message + ')', true); await sb.auth.signOut(); show('login', true); return }
+        $('toast').className = 'toast hide'; show('app', true);
+        $('stats').innerHTML =
+          `<div class="stat"><b>${data.merchants}</b><span>كل التجار</span></div>
+    <div class="stat"><b>${data.active}</b><span>اشتراك ساري</span></div>
+    <div class="stat"><b>${data.lifetime_taken}/4</b><span>مدى الحياة</span></div>`;
+        $('tiers').innerHTML = data.tiers.map(t => `<div class="stat"><b>${t.taken}/${t.spots}</b>
+    <span>الفوج ${t.tier} — يدفع ${t.y1}% ثم ${t.perm}%</span></div>`).join('');
+        load();
+      }
+
+      function status(m) {
+        if (m.is_lifetime) return '<span class="tag ok">مدى الحياة</span>';
+        if (!m.subscription_ends_at) return '<span class="tag bad">بلا اشتراك</span>';
+        const d = new Date(m.subscription_ends_at), days = Math.ceil((d - Date.now()) / 864e5);
+        const ds = d.toLocaleDateString('fr-DZ');
+        return days > 0 ? `<span class="tag ok">ساري حتى ${ds} (${days} يوم)</span>` : `<span class="tag bad">منتهي منذ ${ds}</span>`;
+      }
+      async function load() {
+        $('list').textContent = '…';
+        const { data, error } = await sb.rpc('admin_list_merchants', { p_q: $('q').value.trim() });
+        if (error) { toast(error.message, true); return }
+        if (!data.length) { $('list').textContent = 'ما كاين حتى نتيجة'; return }
+        $('list').innerHTML = data.map(m => `<div class="m" data-id="${esc(m.id)}">
+    <div class="name">${esc(m.shop_name) || '(بلا اسم)'} ${status(m)}
+      ${m.rank ? `<span class="tag">فوج ${m.tier} • ترتيب ${m.rank}</span>` : ''}</div>
+    <div class="mut">${esc(m.email)} • ${esc(m.phone || '')}</div>
+    <div class="row" style="margin-top:8px">
+      <select class="mo"><option value="1">شهر — 4000</option><option value="2">شهران — 8000</option>
+        <option value="3">3 أشهر — 10000</option><option value="6">6 أشهر — 18000</option><option value="12">12 شهر — 35000</option></select>
+      <button class="act">فعّل الاشتراك</button>
+      ${m.is_lifetime ? '' : '<button class="alt life">منح مدى الحياة</button>'}
+    </div></div>`).join('');
+        document.querySelectorAll('.m').forEach(el => {
+          const id = el.dataset.id, name = el.querySelector('.name').firstChild.textContent.trim();
+          el.querySelector('.act').onclick = async ev => {
+            const mo = +el.querySelector('.mo').value;
+            if (!confirm(`تفعيل ${mo} شهر للمحل «${name}» ؟\nتأكد أنك استلمت الدفع.`)) return;
+            await call(ev.target, 'admin_activate', { p_merchant: id, p_months: mo })
+          };
+          const lf = el.querySelector('.life');
+          if (lf) lf.onclick = async ev => {
+            if (!confirm(`منح «${name}» اشتراك مدى الحياة مجانا؟ (لا رجوع من هنا)`)) return;
+            await call(ev.target, 'admin_grant_lifetime', { p_merchant: id })
+          };
+        });
+      }
+      async function call(btn, fn, args) {
+        btn.disabled = true;
+        const { data, error } = await sb.rpc(fn, args);
+        btn.disabled = false;
+        if (error) { toast('❌ ' + error.message, true); return }
+        toast(data); window.scrollTo(0, 0); enter();
+      }
+      init();
+    </script>
+  </div>
+</body>
+
+</html>
